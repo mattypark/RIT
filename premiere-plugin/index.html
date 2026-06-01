@@ -47,6 +47,39 @@
     margin: 10px 0 12px;
   }
 
+  /* repo header card */
+  .repo-card {
+    border: 1.5px solid var(--black);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .repo-card.missing { background: var(--black); color: var(--white); }
+  .repo-card .repo-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .repo-card .repo-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    word-break: break-all;
+  }
+  .repo-card .repo-meta {
+    font-size: 10px;
+    opacity: 0.7;
+    letter-spacing: 0.04em;
+  }
+  .repo-card .repo-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
   /* fields */
   .row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
   .label {
@@ -72,7 +105,7 @@
   input:focus::placeholder { color: rgba(255,255,255,0.5); }
   input::placeholder { color: rgba(0,0,0,0.4); }
 
-  /* buttons — sharp, monochrome, hover-inverts */
+  /* buttons */
   button {
     font: inherit;
     font-size: 12px;
@@ -88,17 +121,28 @@
     position: relative;
     overflow: hidden;
   }
-  button:hover { background: var(--black); color: var(--white); }
-  button:active { transform: translate(1px, 1px); }
+  button:hover:not(:disabled) { background: var(--black); color: var(--white); }
+  button:active:not(:disabled) { transform: translate(1px, 1px); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
 
   button.primary {
     background: var(--black);
     color: var(--white);
     font-weight: 600;
   }
-  button.primary:hover {
+  button.primary:hover:not(:disabled) {
     background: var(--white);
     color: var(--black);
+  }
+  /* primary button inside dark card: invert palette so it pops */
+  .repo-card.missing button.primary {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+  }
+  .repo-card.missing button.primary:hover {
+    background: var(--black);
+    color: var(--white);
   }
 
   button.danger {
@@ -113,8 +157,19 @@
     border: 1px dashed var(--black);
     pointer-events: none;
   }
-  button.danger:hover { background: var(--black); color: var(--white); }
-  button.danger:hover::after { border-color: var(--white); }
+  button.danger:hover:not(:disabled) { background: var(--black); color: var(--white); }
+  button.danger:hover:not(:disabled)::after { border-color: var(--white); }
+
+  button.ghost {
+    background: transparent;
+    border-color: var(--black);
+  }
+  button.ghost.tiny {
+    padding: 3px 8px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
 
   .spacer { flex: 1; }
 
@@ -141,6 +196,7 @@
   }
   .commit:last-child { border-bottom: 0; }
   .commit:hover { background: var(--black); color: var(--white); }
+  .commit.selected { background: var(--black); color: var(--white); outline: 2px dashed var(--white); outline-offset: -6px; }
   .author { font-weight: 700; letter-spacing: -0.01em; }
   .meta {
     font-size: 10px;
@@ -164,7 +220,7 @@
     padding: 8px;
     font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
     font-size: 10px;
-    height: 130px;
+    height: 110px;
     overflow-y: auto;
     white-space: pre-wrap;
     letter-spacing: 0;
@@ -173,13 +229,38 @@
   .log .warn { color: var(--white); font-weight: 600; text-decoration: underline; }
   .log .err  { color: var(--white); font-weight: 700; text-decoration: underline; text-decoration-style: wavy; }
 
-  /* scrollbars — keep them quiet */
+  /* settings drawer */
+  .settings {
+    margin-top: 12px;
+    border-top: 1px solid var(--black);
+    padding-top: 10px;
+  }
+  .settings summary {
+    cursor: pointer;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    list-style: none;
+    user-select: none;
+  }
+  .settings summary::-webkit-details-marker { display: none; }
+  .settings[open] summary { opacity: 1; }
+  .settings .settings-body { margin-top: 10px; }
+
+  /* hidden gating */
+  .gated { display: none; }
+  body[data-state="ready"]   .gated[data-show~="ready"]   { display: block; }
+  body[data-state="ready"]   .gated[data-show~="ready"].row { display: flex; }
+  body[data-state="no-repo"] .gated[data-show~="no-repo"] { display: block; }
+  body[data-state="no-project"] .gated[data-show~="no-project"] { display: block; }
+
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: var(--white); }
   ::-webkit-scrollbar-thumb { background: var(--black); border-radius: 0; }
 </style>
 </head>
-<body>
+<body data-state="loading">
 
   <div class="brand">
     <span class="logo" aria-hidden="true">
@@ -203,31 +284,56 @@
 
   <hr class="divider" />
 
-  <div class="row">
-    <span class="label">Backend</span>
-    <input id="backend" value="http://localhost:3000" />
+  <!-- Repo header card (always shown after load) -->
+  <div id="repo-card" class="repo-card">
+    <span class="repo-label">Repository</span>
+    <span class="repo-name" id="repo-name">Loading…</span>
+    <span class="repo-meta" id="repo-meta"></span>
+    <div class="repo-actions">
+      <button class="primary" id="btn-init" style="display:none">Create repository</button>
+    </div>
   </div>
-  <div class="row">
-    <span class="label">Author</span>
-    <input id="author" placeholder="alice" />
+
+  <!-- Ready state: full commit UI -->
+  <div class="row gated" data-show="ready">
+    <span class="label">Name</span>
+    <input id="author" placeholder="your name" />
   </div>
-  <div class="row">
+  <div class="row gated" data-show="ready">
     <input id="message" placeholder="commit message" />
     <button class="primary" id="btn-commit">Commit</button>
   </div>
-  <div class="row">
+  <div class="row gated" data-show="ready">
     <button id="btn-refresh">Refresh</button>
     <button id="btn-pull">Pull main</button>
     <div class="spacer"></div>
     <button class="danger" id="btn-reset">Reset --hard</button>
   </div>
 
-  <div class="hint">Click commit = merge &nbsp;·&nbsp; Shift-click = checkout</div>
+  <div class="hint gated" data-show="ready">
+    Click a commit to select &nbsp;·&nbsp; Reset --hard rolls back
+  </div>
 
-  <div class="commits" id="commits"></div>
+  <div class="commits gated" data-show="ready" id="commits"></div>
 
-  <div class="status" id="status">Ready.</div>
+  <!-- Status + log: always visible -->
+  <div class="status" id="status">Loading…</div>
   <div class="log" id="log"></div>
+
+  <details class="settings">
+    <summary>Settings ⚙</summary>
+    <div class="settings-body">
+      <div class="row">
+        <span class="label">Backend</span>
+        <input id="backend" value="http://localhost:3000" />
+      </div>
+      <div class="row">
+        <button class="ghost tiny" id="btn-reconnect">Reconnect</button>
+        <div class="spacer"></div>
+        <button class="ghost tiny" id="btn-forget">Forget repo link</button>
+      </div>
+    </div>
+  </details>
 
   <script src="./CSInterface.js"></script>
   <script src="./main.js"></script>

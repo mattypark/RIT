@@ -1,4 +1,4 @@
-// GitVid ExtendScript host — runs inside Premiere Pro.
+// RIT ExtendScript host — runs inside Premiere Pro.
 // Provides functions the CEP panel can call via CSInterface.evalScript().
 //
 // Premiere's DOM:
@@ -34,7 +34,7 @@ function _shortId(seed) {
 }
 
 /**
- * Serialize active sequence into GitVid Clip[] JSON.
+ * Serialize active sequence into RIT Clip[] JSON.
  * Returns JSON string (panel parses it).
  */
 function gv_exportSequence(owner) {
@@ -73,6 +73,23 @@ function gv_currentSequenceName() {
 }
 
 /**
+ * Read the current Premiere project (name + path) — used by panel to
+ * scope repos per-project. If no project is open, returns { error: ... }.
+ */
+function gv_projectInfo() {
+    try {
+        var proj = app.project;
+        if (!proj) return JSON.stringify({ error: 'No project open' });
+        var name = proj.name || 'Untitled';
+        var path = '';
+        try { path = proj.path || ''; } catch (e) { path = ''; }
+        return JSON.stringify({ ok: true, name: name, path: path });
+    } catch (e) {
+        return JSON.stringify({ error: String(e) });
+    }
+}
+
+/**
  * Apply pulled timeline back into Premiere.
  * MVP: log to console + return summary. Real apply (creating clips from media)
  * is post-hackathon — requires importing source media + insertClip API.
@@ -83,7 +100,7 @@ function gv_applyTimeline(jsonStr) {
         var seq = app.project.activeSequence;
         if (!seq) return JSON.stringify({ error: 'No active sequence' });
         // Log to ExtendScript console for now. Hackathon scope.
-        $.writeln('[GitVid] Pulled ' + (data.clips ? data.clips.length : 0) + ' clips for ' + seq.name);
+        $.writeln('[RIT] Pulled ' + (data.clips ? data.clips.length : 0) + ' clips for ' + seq.name);
         return JSON.stringify({ ok: true, pulled: data.clips ? data.clips.length : 0 });
     } catch (e) {
         return JSON.stringify({ error: String(e) });

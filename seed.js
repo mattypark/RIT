@@ -1,4 +1,4 @@
-// Seed the repo with demo data so the live demo has something to merge.
+// Seed the store with a demo repo so the live demo has something to merge.
 // Run: node seed.js
 
 const fs = require('fs');
@@ -8,10 +8,15 @@ const crypto = require('crypto');
 const REPO_PATH = path.join(__dirname, 'repo.json');
 const id = () => crypto.randomBytes(4).toString('hex');
 
+const DEMO_PROJECT_ID = 'demo' + crypto.createHash('sha256')
+  .update('demo:hackathon')
+  .digest('hex')
+  .slice(0, 28);
+
 const aliceClips = [
   { id: id(), name: 'Cold open', start_sec: 0, duration_sec: 30, color: '#ff6b6b', owner: 'alice' },
   { id: id(), name: 'Title card', start_sec: 30, duration_sec: 15, color: '#ffd93d', owner: 'alice' },
-  { id: id(), name: 'Interview A',   start_sec: 45, duration_sec: 120, color: '#6bcb77', owner: 'alice' },
+  { id: id(), name: 'Interview A', start_sec: 45, duration_sec: 120, color: '#6bcb77', owner: 'alice' },
 ];
 
 const bobClips = [
@@ -29,7 +34,6 @@ const aliceCommit = {
   parent: null,
   timeline_snapshot: aliceClips,
 };
-
 const bobCommit = {
   id: id(),
   author: 'bob',
@@ -39,15 +43,22 @@ const bobCommit = {
   timeline_snapshot: [...aliceClips, ...bobClips],
 };
 
-const repo = {
-  commits: [aliceCommit, bobCommit],
-  main_timeline: aliceClips,  // main has alice's commit applied
-  head: aliceCommit.id,
+const store = {
+  repos: {
+    [DEMO_PROJECT_ID]: {
+      project_id: DEMO_PROJECT_ID,
+      name: 'Demo Project',
+      created: now(),
+      commits: [aliceCommit, bobCommit],
+      main_timeline: aliceClips,
+      head: aliceCommit.id,
+    },
+  },
 };
 
-fs.writeFileSync(REPO_PATH, JSON.stringify(repo, null, 2));
-console.log('Seeded repo with 2 commits:');
+fs.writeFileSync(REPO_PATH, JSON.stringify(store, null, 2));
+console.log('Seeded store with demo repo:');
+console.log(`  project_id: ${DEMO_PROJECT_ID}`);
 console.log(`  ${aliceCommit.id} alice — ${aliceCommit.message}`);
 console.log(`  ${bobCommit.id} bob   — ${bobCommit.message}`);
-console.log(`Main timeline: ${repo.main_timeline.length} clips (alice's)`);
-console.log(`Try: curl -X POST http://localhost:3000/api/merge -H 'Content-Type: application/json' -d '{"commit_id":"${bobCommit.id}"}'`);
+console.log(`  Main timeline: ${aliceClips.length} clips (alice's)`);

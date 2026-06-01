@@ -1,7 +1,7 @@
-// Minimal CSInterface shim for GitVid demo.
+// Minimal CSInterface shim for RIT demo.
 // For production, download the official Adobe CSInterface.js from:
 //   https://github.com/Adobe-CEP/CEP-Resources/tree/master/CEP_10.x
-// This stub only implements the methods GitVid uses (evalScript, getHostEnvironment).
+// This stub only implements the methods RIT uses (evalScript, getHostEnvironment).
 
 function CSInterface() {
   this.hostEnvironment = (typeof window !== 'undefined' && window.__adobe_cep__)

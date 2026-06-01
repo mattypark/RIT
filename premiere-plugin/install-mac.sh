@@ -1,11 +1,11 @@
 #!/bin/bash
-# One-shot installer for the GitVid CEP panel on macOS.
+# One-shot installer for the RIT CEP panel on macOS.
 # Enables CEP debug mode and symlinks this folder into Premiere's extensions dir.
 
 set -e
 
 PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET="$HOME/Library/Application Support/Adobe/CEP/extensions/com.gitvid.panel"
+TARGET="$HOME/Library/Application Support/Adobe/CEP/extensions/com.rit.panel"
 
 echo "Plugin source: $PLUGIN_DIR"
 echo "Install target: $TARGET"
@@ -26,4 +26,4 @@ ln -s "$PLUGIN_DIR" "$TARGET"
 echo "Symlinked."
 
 echo ""
-echo "Done. Restart Premiere Pro, then open: Window > Extensions > GitVid"
+echo "Done. Restart Premiere Pro, then open: Window > Extensions > RIT"

@@ -1,7 +1,7 @@
-# GitVid — Premiere Pro Extension
+# RIT — Premiere Pro Extension
 
 CEP panel that runs **inside** Premiere Pro. Appears under
-**Window > Extensions > GitVid** (macOS) or **Window > Extensions > GitVid** (Windows).
+**Window > Extensions > RIT** (macOS) or **Window > Extensions > RIT** (Windows).
 
 ## What it does
 
@@ -30,14 +30,14 @@ CEP panel that runs **inside** Premiere Pro. Appears under
 
    ```bash
    mkdir -p ~/Library/Application\ Support/Adobe/CEP/extensions/
-   ln -s "$PWD" ~/Library/Application\ Support/Adobe/CEP/extensions/com.gitvid.panel
+   ln -s "$PWD" ~/Library/Application\ Support/Adobe/CEP/extensions/com.rit.panel
    ```
 
    Use the absolute path to `premiere-plugin/` for `$PWD`.
 
 3. **Restart Premiere Pro.**
 
-4. Open it: **Window > Extensions > GitVid**. The panel docks like any other Premiere panel.
+4. Open it: **Window > Extensions > RIT**. The panel docks like any other Premiere panel.
 
 ## Install (Windows)
 
@@ -50,10 +50,10 @@ CEP panel that runs **inside** Premiere Pro. Appears under
 2. Copy/symlink the `premiere-plugin/` folder to:
 
    ```
-   %APPDATA%\Adobe\CEP\extensions\com.gitvid.panel
+   %APPDATA%\Adobe\CEP\extensions\com.rit.panel
    ```
 
-3. Restart Premiere. **Window > Extensions > GitVid**.
+3. Restart Premiere. **Window > Extensions > RIT**.
 
 ## Use
 
@@ -65,7 +65,7 @@ CEP panel that runs **inside** Premiere Pro. Appears under
    ```
 
 2. Open Premiere, open any project with a sequence.
-3. Open the GitVid panel (**Window > Extensions > GitVid**).
+3. Open the RIT panel (**Window > Extensions > RIT**).
 4. Set author name. Hit **Commit + share**.
 5. Other Premiere users pointed at the same backend URL see your commit when they hit **Refresh**.
 

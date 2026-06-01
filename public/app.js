@@ -209,16 +209,7 @@ async function api(method, path, body) {
   }
 }
 
-function showMockBanner() {
-  if (document.getElementById('mock-banner')) return;
-  const b = document.createElement('div');
-  b.id = 'mock-banner';
-  b.textContent = 'OFFLINE PREVIEW · mock backend (localStorage)';
-  document.body.appendChild(b);
-  if (window.gsap) {
-    gsap.fromTo(b, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'expo.out' });
-  }
-}
+function showMockBanner() { /* disabled — mock is silent */ }
 
 async function fetchRepo({ animateFlyIn = false } = {}) {
   try {
@@ -702,19 +693,12 @@ function switchUser(user) {
 
 function runSplash() {
   const splash = document.getElementById('splash');
-  const title = document.getElementById('splash-title');
   const mark = document.getElementById('splash-mark');
   if (!splash || !window.gsap) {
     if (splash) splash.remove();
     return Promise.resolve();
   }
-  const letters = 'RIT'.split('').map(ch => {
-    const s = document.createElement('span');
-    s.textContent = ch;
-    return s;
-  });
-  title.innerHTML = '';
-  letters.forEach(s => title.appendChild(s));
+  const letters = splash.querySelectorAll('.splash-letter');
 
   if (window.anime && mark) {
     anime({
@@ -735,24 +719,82 @@ function runSplash() {
 
   const tl = gsap.timeline();
   tl.from(letters, {
-    y: 140, opacity: 0,
-    duration: 0.8, stagger: 0.1, ease: 'expo.out',
-  }, 0.35)
+    y: 220, opacity: 0,
+    duration: 0.9, stagger: 0.08, ease: 'expo.out',
+  }, 0.3)
+  .from('.splash-sub', {
+    opacity: 0, y: 20, duration: 0.5, ease: 'expo.out',
+  }, '-=0.4')
   .to(mark, {
-    rotate: 60, duration: 0.7, ease: 'power3.inOut',
+    rotate: 45, duration: 0.7, ease: 'power3.inOut',
   }, '<')
-  .to([mark, title, '#splash .splash-sub'], {
-    opacity: 0, y: -20, duration: 0.45, ease: 'power2.in',
-  }, '+=0.5')
   .to(splash, {
-    opacity: 0, duration: 0.35, ease: 'power2.in',
+    opacity: 0, duration: 0.5, ease: 'power2.in',
     onComplete: () => splash.remove(),
-  }, '-=0.2')
-  .from('.anim-fade-up', {
-    y: 30, opacity: 0,
-    duration: 0.7, stagger: 0.1, ease: 'expo.out',
-  }, '-=0.3');
+  }, '+=0.6');
   return tl;
+}
+
+// ---------- scroll reveals + counters ----------
+
+function initScrollFx() {
+  if (!window.gsap) return;
+  if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  // Lenis smooth scroll
+  if (window.Lenis) {
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    if (window.ScrollTrigger) {
+      lenis.on('scroll', ScrollTrigger.update);
+    }
+  }
+
+  // Reveal-on-scroll for [data-rev]
+  const reveals = document.querySelectorAll('[data-rev]');
+  reveals.forEach(el => {
+    gsap.set(el, { y: 40, opacity: 0 });
+    if (window.ScrollTrigger) {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 88%',
+        once: true,
+        onEnter: () => gsap.to(el, {
+          y: 0, opacity: 1, duration: 0.9, ease: 'expo.out',
+        }),
+      });
+    } else {
+      gsap.to(el, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out' });
+    }
+  });
+
+  // Animated counters
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const obj = { v: 0 };
+    const tween = () => gsap.to(obj, {
+      v: target,
+      duration: 2.0,
+      ease: 'expo.out',
+      onUpdate: () => {
+        el.textContent = prefix + obj.v.toFixed(decimals) + suffix;
+      },
+    });
+    if (window.ScrollTrigger) {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 85%',
+        once: true,
+        onEnter: tween,
+      });
+    } else {
+      tween();
+    }
+  });
 }
 
 function startLogoIdle() {
@@ -790,6 +832,7 @@ function init() {
 
   runSplash();
   startLogoIdle();
+  initScrollFx();
 
   document.querySelectorAll('.user-btn').forEach(b => {
     b.addEventListener('click', () => switchUser(b.dataset.user));
