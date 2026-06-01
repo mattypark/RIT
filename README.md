@@ -1,4 +1,4 @@
-# GitVid Backend
+# RIT Backend
 
 Git-style version control for video timelines. Backend API only (frontend later).
 
