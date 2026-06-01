@@ -1,0 +1,7 @@
+node_modules/
+repo.json
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.log

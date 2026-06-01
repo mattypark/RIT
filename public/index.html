@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RIT — git for video editors</title>
+<link rel="stylesheet" href="styles.css" />
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<!-- anime.js -->
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+</head>
+<body>
+  <!-- splash -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-mark" id="splash-mark">
+      <svg viewBox="0 0 80 80" width="100" height="100" aria-hidden="true">
+        <g fill="currentColor" stroke="none">
+          <circle cx="40" cy="40" r="9"/>
+          <ellipse class="ray" cx="40" cy="18" rx="2.6" ry="6"/>
+          <ellipse class="ray" cx="40" cy="62" rx="2.6" ry="6"/>
+          <ellipse class="ray" cx="18" cy="40" rx="6" ry="2.6"/>
+          <ellipse class="ray" cx="62" cy="40" rx="6" ry="2.6"/>
+          <ellipse class="ray" cx="24" cy="24" rx="2.6" ry="6" transform="rotate(-45 24 24)"/>
+          <ellipse class="ray" cx="56" cy="24" rx="2.6" ry="6" transform="rotate(45 56 24)"/>
+          <ellipse class="ray" cx="24" cy="56" rx="2.6" ry="6" transform="rotate(45 24 56)"/>
+          <ellipse class="ray" cx="56" cy="56" rx="2.6" ry="6" transform="rotate(-45 56 56)"/>
+        </g>
+      </svg>
+    </div>
+    <h1 class="splash-title" id="splash-title"></h1>
+    <p class="splash-sub">git for video editors</p>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" id="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="34" height="34">
+          <g fill="currentColor" stroke="none">
+            <circle cx="40" cy="40" r="9"/>
+            <ellipse class="ray" cx="40" cy="18" rx="2.6" ry="6"/>
+            <ellipse class="ray" cx="40" cy="62" rx="2.6" ry="6"/>
+            <ellipse class="ray" cx="18" cy="40" rx="6" ry="2.6"/>
+            <ellipse class="ray" cx="62" cy="40" rx="6" ry="2.6"/>
+            <ellipse class="ray" cx="24" cy="24" rx="2.6" ry="6" transform="rotate(-45 24 24)"/>
+            <ellipse class="ray" cx="56" cy="24" rx="2.6" ry="6" transform="rotate(45 56 24)"/>
+            <ellipse class="ray" cx="24" cy="56" rx="2.6" ry="6" transform="rotate(45 24 56)"/>
+            <ellipse class="ray" cx="56" cy="56" rx="2.6" ry="6" transform="rotate(-45 56 56)"/>
+          </g>
+        </svg>
+      </span>
+      <h1>RIT</h1>
+      <span class="tag">git for video editors</span>
+    </div>
+    <div class="user-switch">
+      <span class="label">Editing as</span>
+      <button class="user-btn active" data-user="alice">
+        <span class="dot"></span> Alice
+      </button>
+      <button class="user-btn" data-user="bob">
+        <span class="dot"></span> Bob
+      </button>
+      <button id="reset-btn" class="ghost">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace anim-fade-up">
+      <div class="workspace-head">
+        <h2><span id="who-label">Alice</span>'s working timeline</h2>
+        <div class="actions">
+          <button id="add-clip-btn">+ Add clip</button>
+          <button id="commit-btn" class="primary">Commit</button>
+        </div>
+      </div>
+
+      <div class="timeline-shell">
+        <div class="ruler" id="ruler"></div>
+        <div class="track" id="working-track" aria-label="working timeline"></div>
+      </div>
+
+      <div class="hint">
+        Drag clips to reposition. Click a clip to edit. Commit when ready.
+      </div>
+    </section>
+
+    <section class="main-branch anim-fade-up">
+      <div class="workspace-head">
+        <h2>main timeline</h2>
+        <div class="actions">
+          <span id="main-status" class="muted">no commits yet</span>
+        </div>
+      </div>
+      <div class="timeline-shell readonly">
+        <div class="ruler" id="ruler-main"></div>
+        <div class="track" id="main-track" aria-label="main timeline"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar anim-fade-up">
+      <h3>Commit log</h3>
+      <ul id="commit-log" class="commit-log"></ul>
+    </aside>
+  </main>
+
+  <!-- Add clip modal -->
+  <div class="modal hidden" id="clip-modal">
+    <div class="modal-card">
+      <h3 id="clip-modal-title">New clip</h3>
+      <label>Name <input id="clip-name" type="text" placeholder="intro shot" /></label>
+      <label>Start (sec) <input id="clip-start" type="number" min="0" step="1" value="0" /></label>
+      <label>Duration (sec) <input id="clip-duration" type="number" min="1" step="1" value="5" /></label>
+      <div class="modal-actions">
+        <button id="clip-cancel" class="ghost">Cancel</button>
+        <button id="clip-delete" class="danger hidden">Delete</button>
+        <button id="clip-save" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commit modal -->
+  <div class="modal hidden" id="commit-modal">
+    <div class="modal-card">
+      <h3>Commit timeline</h3>
+      <p class="muted" id="commit-summary"></p>
+      <label>Message <input id="commit-message" type="text" placeholder="add intro shots" /></label>
+      <div class="modal-actions">
+        <button id="commit-cancel" class="ghost">Cancel</button>
+        <button id="commit-confirm" class="primary">Commit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merge modal -->
+  <div class="modal hidden" id="merge-modal">
+    <div class="modal-card wide">
+      <h3>Merge <span id="merge-commit-label"></span> into main</h3>
+      <div id="merge-summary" class="muted"></div>
+      <div id="conflicts-list"></div>
+      <div class="modal-actions">
+        <button id="merge-cancel" class="ghost">Cancel</button>
+        <button id="merge-confirm" class="primary">Merge</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

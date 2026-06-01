@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RIT</title>
+<style>
+  :root {
+    --white: #ffffff;
+    --black: #000000;
+    font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+      "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--white); color: var(--black);
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+  body { padding: 14px; }
+  ::selection { background: var(--black); color: var(--white); }
+
+  /* header / brand */
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 4px;
+  }
+  .logo { display: inline-flex; color: var(--black); }
+  .logo svg { display: block; }
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+  }
+  .tag {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    border-left: 1px solid var(--black);
+    padding-left: 8px;
+  }
+  .divider {
+    border: 0;
+    border-top: 2px solid var(--black);
+    margin: 10px 0 12px;
+  }
+
+  /* fields */
+  .row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .label {
+    min-width: 56px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  input {
+    flex: 1;
+    font: inherit;
+    font-size: 12px;
+    background: var(--white);
+    color: var(--black);
+    border: 1.5px solid var(--black);
+    border-radius: 0;
+    padding: 6px 9px;
+    letter-spacing: -0.01em;
+    outline: none;
+  }
+  input:focus { background: var(--black); color: var(--white); }
+  input:focus::placeholder { color: rgba(255,255,255,0.5); }
+  input::placeholder { color: rgba(0,0,0,0.4); }
+
+  /* buttons — sharp, monochrome, hover-inverts */
+  button {
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 0;
+    padding: 7px 12px;
+    border: 1.5px solid var(--black);
+    background: var(--white);
+    color: var(--black);
+    letter-spacing: 0.02em;
+    font-weight: 500;
+    transition: background .18s ease, color .18s ease, transform .12s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  button:hover { background: var(--black); color: var(--white); }
+  button:active { transform: translate(1px, 1px); }
+
+  button.primary {
+    background: var(--black);
+    color: var(--white);
+    font-weight: 600;
+  }
+  button.primary:hover {
+    background: var(--white);
+    color: var(--black);
+  }
+
+  button.danger {
+    background: var(--white);
+    border: 1.5px solid var(--black);
+    color: var(--black);
+    font-weight: 600;
+  }
+  button.danger::after {
+    content: '';
+    position: absolute; inset: 3px;
+    border: 1px dashed var(--black);
+    pointer-events: none;
+  }
+  button.danger:hover { background: var(--black); color: var(--white); }
+  button.danger:hover::after { border-color: var(--white); }
+
+  .spacer { flex: 1; }
+
+  .hint {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin: 6px 0 8px;
+  }
+
+  /* commit list */
+  .commits {
+    max-height: 170px;
+    overflow-y: auto;
+    border: 1.5px solid var(--black);
+    margin-bottom: 10px;
+  }
+  .commit {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--black);
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease;
+  }
+  .commit:last-child { border-bottom: 0; }
+  .commit:hover { background: var(--black); color: var(--white); }
+  .author { font-weight: 700; letter-spacing: -0.01em; }
+  .meta {
+    font-size: 10px;
+    opacity: 0.6;
+    letter-spacing: 0.04em;
+  }
+
+  /* status + log */
+  .status {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+  .log {
+    background: var(--black);
+    color: var(--white);
+    border: 1.5px solid var(--black);
+    padding: 8px;
+    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 10px;
+    height: 130px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    letter-spacing: 0;
+  }
+  .log .ok   { color: var(--white); font-weight: 600; }
+  .log .warn { color: var(--white); font-weight: 600; text-decoration: underline; }
+  .log .err  { color: var(--white); font-weight: 700; text-decoration: underline; text-decoration-style: wavy; }
+
+  /* scrollbars — keep them quiet */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--white); }
+  ::-webkit-scrollbar-thumb { background: var(--black); border-radius: 0; }
+</style>
+</head>
+<body>
+
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 80 80" width="24" height="24">
+        <g fill="currentColor" stroke="none">
+          <circle cx="40" cy="40" r="9"/>
+          <ellipse cx="40" cy="18" rx="2.6" ry="6"/>
+          <ellipse cx="40" cy="62" rx="2.6" ry="6"/>
+          <ellipse cx="18" cy="40" rx="6" ry="2.6"/>
+          <ellipse cx="62" cy="40" rx="6" ry="2.6"/>
+          <ellipse cx="24" cy="24" rx="2.6" ry="6" transform="rotate(-45 24 24)"/>
+          <ellipse cx="56" cy="24" rx="2.6" ry="6" transform="rotate(45 56 24)"/>
+          <ellipse cx="24" cy="56" rx="2.6" ry="6" transform="rotate(45 24 56)"/>
+          <ellipse cx="56" cy="56" rx="2.6" ry="6" transform="rotate(-45 56 56)"/>
+        </g>
+      </svg>
+    </span>
+    <h1>RIT</h1>
+    <span class="tag">git for video editors</span>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="row">
+    <span class="label">Backend</span>
+    <input id="backend" value="http://localhost:3000" />
+  </div>
+  <div class="row">
+    <span class="label">Author</span>
+    <input id="author" placeholder="alice" />
+  </div>
+  <div class="row">
+    <input id="message" placeholder="commit message" />
+    <button class="primary" id="btn-commit">Commit</button>
+  </div>
+  <div class="row">
+    <button id="btn-refresh">Refresh</button>
+    <button id="btn-pull">Pull main</button>
+    <div class="spacer"></div>
+    <button class="danger" id="btn-reset">Reset --hard</button>
+  </div>
+
+  <div class="hint">Click commit = merge &nbsp;·&nbsp; Shift-click = checkout</div>
+
+  <div class="commits" id="commits"></div>
+
+  <div class="status" id="status">Ready.</div>
+  <div class="log" id="log"></div>
+
+  <script src="./CSInterface.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
